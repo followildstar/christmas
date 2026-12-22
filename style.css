@@ -172,8 +172,7 @@ p {
 
 .title-english {
   font-weight: 750;
-  letter-spacing: -.06em;
-  font-size: clamp(42px, 10vw, 60px);
+  font-size: clamp(42px, 10vw, 55px);
   line-height: 1.05;
   color: var(--ink);
 }
