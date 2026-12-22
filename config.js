@@ -3,8 +3,8 @@
  * 경로는 index.html 기준입니다. 파일명만 바꿔도 이미지를 교체할 수 있습니다.
  */
 const CONFIG = {
-  giftCode: '4827',
-  date: '25 DEC 2026',
+  giftCode: '4820',
+  date: '24 DEC 2026',
   year: '2026',
   title: 'Merry Christmas',
   intro: '하이? <br> 게임을 좋아하는 널 위한 게임들이야. <br> 쉬운듯 어려울거 ^^ ',
