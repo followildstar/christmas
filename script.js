@@ -13,7 +13,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}};
 const $=s=>document.querySelector(s);
 const render=(html,dark=false)=>{token++;app.innerHTML='<section class="screen '+(dark?'dark':'')+'">'+html+'</section>';window.scrollTo(0,0)};
-const header=(back,right='')=>'<header class="top">'+(back?'<button class="back" id="back"> ← 게임 목록</button>':'<a href="./index.html" class="mark">OUR LITTLE ARCHIVE</a>')+'<span class="label">'+right+'</span></header>';;
+const header=(back,right='')=>'<header class="top">'+(back?'<button class="back" id="back"> ← 게임 목록</button>':'<a href="./index.html" class="mark">Prsent game</a>')+'<span class="label">'+right+'</span></header>';;
 const button=(label,id,cls='')=>'<button class="btn '+cls+'" id="'+id+'">'+label+'</button>';
 const bind=(sel,fn)=>$(sel).addEventListener('click',fn);
 const digits=()=>'<div class="code" aria-label="획득한 비밀번호">'+done.map((d,i)=>'<div class="digit '+(d?'done':'')+'">'+(d?GIFT_CODE[i]:'?')+'</div>').join('')+'</div>';
