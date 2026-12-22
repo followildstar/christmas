@@ -7,8 +7,8 @@ const CONFIG = {
   date: '25 DEC 2026',
   year: '2026',
   title: 'Merry Christmas',
-  intro: '하이? <br> 게임을 좋아하는 널 위해 특별히 게임들이야. <br> 쉬운듯 어려울거 ^^ ',
-  ending: '이 숫자를 실제 선물 상자의<br>자물쇠에 입력해 보세요.<br><br>메리 크리스마스!',
+  intro: '하이? <br> 게임을 좋아하는 널 위한 게임들이야. <br> 쉬운듯 어려울거 ^^ ',
+  ending: '이 숫자를 실제 선물 상자의<br>자물쇠를 여는데 사용하면돼!<br><br>메리 크리스마스!',
   images: {
     main: 'images/main.png',
     differenceOriginal: 'images/difference-original.png',
