@@ -541,7 +541,7 @@ p {
 }
 
 .memory button.matched {
-  opacity: .55;
+  opacity: 1;
 }
 
 /* GAME 04 — Sliding */
