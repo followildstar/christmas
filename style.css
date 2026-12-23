@@ -770,13 +770,20 @@ dialog .btn {
   height: 48px;
   aspect-ratio: auto;
 }
-.memory button.matched {
-  background: #e5e5e5;
-  border-color: #ddd;
-  opacity: 1;
+/* 완료된 게임 */
+.game-card.completed {
+  background: #f5f5f5;
 }
 
-.memory button.matched img {
+.game-card.completed img {
   filter: grayscale(100%);
-  opacity: 0.3;
+  opacity: 0.5;
+}
+
+.game-card.completed strong {
+  color: #888;
+}
+
+.game-card.completed .status {
+  color: #999;
 }
