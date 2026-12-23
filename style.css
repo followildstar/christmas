@@ -721,7 +721,7 @@ dialog .btn {
   border: 1px solid transparent;
   border-radius: 4px;
   background: #fff;
-  font-size: 11px;
+  font-size: 0px;
   text-align: center;
 }
 
@@ -758,9 +758,9 @@ dialog .btn {
   grid-column: span 3;
   display: grid;
   gap: 8px;
-  padding: 10px;
+  padding: 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: #fff;
