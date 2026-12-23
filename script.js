@@ -73,7 +73,7 @@ const preloadedImages = icons.map(src => {
 });
 function home(){active=-1;render(header(false,CONFIG.date)+'<div class="content"><img class="hero-art" src="'+image+'" alt="크리스마스 트리와 고양이가 있는 따뜻한 방"><div class="hero-copy"><span class="label">A CHRISTMAS GAME FOR YOU</span><h1 class="title-english">'+CONFIG.title+'</h1><p class="desc">'+CONFIG.intro+'</p></div></div><div class="foot">'+button(count()?'이어서 하기':'게임 시작하기','start','green')+'</div>');bind('#start',menu)}
 function menu(){active=-1;render(header(false,'CHRISTMAS '+CONFIG.year)+'<div class="content topcontent"><div class="game-head"><h1>PASSWORD</h1><p>게임을 하나씩 완료해 숫자를 모으면 돼.</p></div>'+digits()+'<div class="progress"><span>게임 진행률</span><span>'+count()+' / 4</span></div><div class="bar"><span style="width:'+count()*25+'%"></span></div><div class="game-list">'+games.map((g,i)=>'<button class="game-card '+(done[i]?'completed':'')+'" data-game="'+i+'"><img src="'+(i===1?images.pepe:(icons[[0,1,2,3][i]]||images.main))+'" alt=""><span><strong>'+g.name+'</strong><small>'+g.en+'</small></span><span class="status">'+(done[i]?'완료':'시작')+'</span></button>').join('')+'</div></div><div class="foot">'+button('최종 번호 확인','final','green')+'<button class="textbtn" id="reset">진행 초기화</button></div>');$('#final').disabled=count()!==4;bind('#final',final);document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>start(Number(b.dataset.game)));bind('#reset',()=>confirmReset())}
-function confirmReset(){const d=$('#dialog');$('#dialog-content').innerHTML='<h2>다시 시작할까요?</h2><p>모은 비밀번호와 완료 기록이 지워집니다.</p>'+button('초기화','yes')+button('취소','no','secondary');d.showModal();bind('#yes',()=>{done.fill(false);
+function confirmReset(){const d=$('#dialog');$('#dialog-content').innerHTML='<h2>다시할까?</h2><p>모은 비밀번호와 완료 기록이 지워집니다.</p>'+button('초기화','yes')+button('취소','no','secondary');d.showModal();bind('#yes',()=>{done.fill(false);
 giftSelection = [-1, -1];
 save();d.close();menu()});bind('#no',()=>d.close())}
 function gameFrame(i,body){active=i;render(header(true,'GAME 0'+(i+1)+' / 04')+'<div class="game-head"><span class="label">'+games[i].en.toUpperCase()+'</span><h1>'+games[i].name+'</h1><p>'+games[i].rule+'</p></div>'+body);bind('#back',menu)}
@@ -95,7 +95,7 @@ function complete(i) {
     '<div class="content reward">' +
       '<div class="seal">✓</div>' +
       '<span class="label">' + games[i].en.toUpperCase() + '</span>' +
-      '<h1>해냈습니다.</h1>' +
+      '<h1>오!성공!!!</h1>' +
       '<p>선물 상자의 ' + (i + 1) + '번째 숫자</p>' +
       '<div class="big-number">' + GIFT_CODE[i] + '</div>' +
       digits() +
@@ -133,7 +133,7 @@ function chooseGiftColors() {
   $('#dialog-content').innerHTML =
     '<span class="label">GAME CLEAR</span>' +
     '<h2>Choose your colors.</h2>' +
-    '<p>오... 어려웠을 텐데! 풀었네ㅎ 첫번째와 두번째, 컬러를 선택해줘! </p>' +
+    '<p>오... 어려웠을 텐데! 풀었네ㅎ 각 줄에서 하나씩 선택해줘! </p>' +
     rows +
     button('선택 완료', 'gift-confirm', 'green');
 
@@ -201,7 +201,7 @@ function difference(){
   if(!r.width||!r.height)return;
   const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
   const k=targets.findIndex((t,i)=>!found.has(i)&&Math.hypot(x-t.x,(y-t.y)*r.height/r.width)<=t.radius);
-  if(k<0){$('#msg').textContent='다른 부분을 찾아봐! .';return}
+  if(k<0){$('#msg').textContent='다른 부분을 찾아봐!';return}
   found.add(k);draw();$('#msg').textContent='굳!!!';
   if(found.size===targets.length)complete(0);
  }
@@ -255,7 +255,7 @@ if (done[1]) {
 
   $('#undopepe').disabled = true;
   $('#clearpepe').disabled = true;
-  $('#msg').textContent = '모든 페페의 자리를 찾았습니다.';
+  $('#msg').textContent = '페페도쿠 완성!';
 }
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
