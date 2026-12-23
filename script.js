@@ -7,25 +7,166 @@ const KEY='christmas-code-2026-v3-'+images.memory.length;
 const app=document.querySelector('#app');
 const games=[{name:'틀린 그림 찾기',en:'Spot the Difference',rule:'두 그림에서 다른 부분 '+CONFIG.differences.length+'개를 찾으세요.'},{name:'페페도쿠',en:'Pepe’s Puzzle',rule:'페페자리찾기'},{name:'기억력 카드',en:'Memory Match',rule:'카드를 두 장씩 뒤집어 같은 그림 '+images.memory.length+'쌍을 찾아줘!.'},{name:'슬라이딩 퍼즐',en:'Sliding Puzzle',rule:'빈칸 옆 조각을 눌러 원래 그림을 완성시키면 돼'}];
 let done=[false,false,false,false];try{const a=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(a)&&a.length===4)done=a.map(Boolean);else{const prior=JSON.parse(localStorage.getItem(PRIOR_KEY));const old=JSON.parse(localStorage.getItem(OLD_KEY));if(Array.isArray(prior)&&prior.length===4){done=prior.map(Boolean);done[2]=false;localStorage.setItem(KEY,JSON.stringify(done))}else if(Array.isArray(old)&&old.length===4){done=old.map(Boolean);done[1]=false;done[2]=false;localStorage.setItem(KEY,JSON.stringify(done))}}}catch{}
+const COLOR_KEY = KEY + '-colors';
+
+let giftSelection = [-1, -1];
+
+try {
+  const saved = JSON.parse(localStorage.getItem(COLOR_KEY));
+
+  if (Array.isArray(saved) && saved.length === 2) {
+    giftSelection = saved;
+  }
+} catch {}
+
+const hasGiftColors = () =>
+  giftSelection.every((n, i) =>
+    Number.isInteger(n) &&
+    n >= 0 &&
+    n < CONFIG.giftColors[i].length
+  );
+
+if (!hasGiftColors()) {
+  giftSelection = [-1, -1];
+  done[3] = false;
+}
 let active=-1,token=0;
 const count=()=>done.filter(Boolean).length;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}};
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(done));
+    localStorage.setItem(COLOR_KEY, JSON.stringify(giftSelection));
+  } catch {}
+};
 const $=s=>document.querySelector(s);
 const render=(html,dark=false)=>{token++;app.innerHTML='<section class="screen '+(dark?'dark':'')+'">'+html+'</section>';window.scrollTo(0,0)};
 const header=(back,right='')=>'<header class="top">'+(back?'<button class="back" id="back"> ← 게임 목록</button>':'<a href="./index.html" class="mark">Prsent game</a>')+'<span class="label">'+right+'</span></header>';;
 const button=(label,id,cls='')=>'<button class="btn '+cls+'" id="'+id+'">'+label+'</button>';
 const bind=(sel,fn)=>$(sel).addEventListener('click',fn);
-const digits=()=>'<div class="code" aria-label="획득한 비밀번호">'+done.map((d,i)=>'<div class="digit '+(d?'done':'')+'">'+(d?GIFT_CODE[i]:'?')+'</div>').join('')+'</div>';
-// All image assets are stored in images/ and configured in config.js.
+const digits = () => {
+  const numbers = done.slice(0, 3).map((d, i) =>
+    '<div class="digit ' + (d ? 'done' : '') + '">' +
+    (d ? GIFT_CODE[i] : '?') +
+    '</div>'
+  ).join('');
+
+  const colors = CONFIG.giftColors.map((group, i) => {
+    const c = done[3] ? group[giftSelection[i]] : null;
+
+    return '<div class="gift-result">' +
+      '<span class="gift-swatch" style="background:' +
+      (c ? c.color : '#f5f5f5') + '"></span>' +
+      '<span>' + (c ? c.name : '선택 전') + '</span>' +
+      '</div>';
+  }).join('');
+
+  return '<div class="code">' + numbers + colors + '</div>';
+};
 const image=images.main;
 const slideImage=images.puzzle;
 const icons=images.memory;
 function home(){active=-1;render(header(false,CONFIG.date)+'<div class="content"><img class="hero-art" src="'+image+'" alt="크리스마스 트리와 고양이가 있는 따뜻한 방"><div class="hero-copy"><span class="label">A CHRISTMAS GAME FOR YOU</span><h1 class="title-english">'+CONFIG.title+'</h1><p class="desc">'+CONFIG.intro+'</p></div></div><div class="foot">'+button(count()?'이어서 하기':'게임 시작하기','start','green')+'</div>');bind('#start',menu)}
 function menu(){active=-1;render(header(false,'CHRISTMAS '+CONFIG.year)+'<div class="content topcontent"><div class="game-head"><h1>선물의 비밀번호</h1><p>게임을 하나씩 완료해 숫자를 모으면 돼.</p></div>'+digits()+'<div class="progress"><span>게임 진행률</span><span>'+count()+' / 4</span></div><div class="bar"><span style="width:'+count()*25+'%"></span></div><div class="game-list">'+games.map((g,i)=>'<button class="game-card" data-game="'+i+'"><img src="'+(i===1?images.pepe:(icons[[0,1,2,3][i]]||images.main))+'" alt=""><span><strong>'+g.name+'</strong><small>'+g.en+'</small></span><span class="status">'+(done[i]?'완료':'시작')+'</span></button>').join('')+'</div></div><div class="foot">'+button('최종 번호 확인','final','green')+'<button class="textbtn" id="reset">진행 초기화</button></div>');$('#final').disabled=count()!==4;bind('#final',final);document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>start(Number(b.dataset.game)));bind('#reset',()=>confirmReset())}
-function confirmReset(){const d=$('#dialog');$('#dialog-content').innerHTML='<h2>다시 시작할까요?</h2><p>모은 비밀번호와 완료 기록이 지워집니다.</p>'+button('초기화','yes')+button('취소','no','secondary');d.showModal();bind('#yes',()=>{done.fill(false);save();d.close();menu()});bind('#no',()=>d.close())}
+function confirmReset(){const d=$('#dialog');$('#dialog-content').innerHTML='<h2>다시 시작할까요?</h2><p>모은 비밀번호와 완료 기록이 지워집니다.</p>'+button('초기화','yes')+button('취소','no','secondary');d.showModal();bind('#yes',()=>{done.fill(false);
+giftSelection = [-1, -1];
+save();d.close();menu()});bind('#no',()=>d.close())}
 function gameFrame(i,body){active=i;render(header(true,'GAME 0'+(i+1)+' / 04')+'<div class="game-head"><span class="label">'+games[i].en.toUpperCase()+'</span><h1>'+games[i].name+'</h1><p>'+games[i].rule+'</p></div>'+body);bind('#back',menu)}
-function complete(i){done[i]=true;save();active=-1;render(header(true,'GAME CLEAR')+'<div class="content reward"><div class="seal">✓</div><span class="label">'+games[i].en.toUpperCase()+'</span><h1>해냈습니다.</h1><p>선물 상자의 '+(i+1)+'번째 숫자</p><div class="big-number">'+GIFT_CODE[i]+'</div>'+digits()+'</div><div class="foot">'+button(count()===4?'최종 선물 확인':'다음 게임','next')+'</div>',true);bind('#back',menu);bind('#next',count()===4?final:menu)}
+function complete(i) {
+
+  // GAME 04 완료 시 컬러 선택 팝업 호출
+  if (i === 3) {
+    chooseGiftColors();
+    return;
+  }
+
+  // GAME 01~03 완료 시 비밀번호 표시
+  done[i] = true;
+  save();
+  active = -1;
+
+  render(
+    header(true, 'GAME CLEAR') +
+    '<div class="content reward">' +
+      '<div class="seal">✓</div>' +
+      '<span class="label">' + games[i].en.toUpperCase() + '</span>' +
+      '<h1>해냈습니다.</h1>' +
+      '<p>선물 상자의 ' + (i + 1) + '번째 숫자</p>' +
+      '<div class="big-number">' + GIFT_CODE[i] + '</div>' +
+      digits() +
+    '</div>' +
+    '<div class="foot">' +
+      button(count() === 4 ? '최종 선물 확인' : '다음 게임', 'next') +
+    '</div>', true
+  );
+
+  bind('#back', menu);
+  bind('#next', count() === 4 ? final : menu);
+}
+
+
+// GAME 04 컬러 선택 팝업
+function chooseGiftColors() {
+  const d = $('#dialog');
+  const selected = [...giftSelection];
+
+  const rows = CONFIG.giftColors.map((group, i) =>
+    '<div class="gift-group">' +
+      '<p>' + (i === 0 ? '첫 번째 컬러' : '두 번째 컬러') + '</p>' +
+      '<div class="gift-options" style="--cols:' + group.length + '">' +
+        group.map((c, j) =>
+          '<button class="gift-color" data-group="' + i +
+          '" data-color="' + j + '" aria-pressed="false">' +
+          '<span class="gift-swatch" style="background:' + c.color + '"></span>' +
+          '<span>' + c.name + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
+    '</div>'
+  ).join('');
+
+  $('#dialog-content').innerHTML =
+    '<span class="label">GAME CLEAR</span>' +
+    '<h2>Choose your colors.</h2>' +
+    '<p>각 줄에서 마음에 드는 컬러를 하나씩 선택하세요.</p>' +
+    rows +
+    button('선택 완료', 'gift-confirm', 'green');
+
+  function update() {
+    document.querySelectorAll('.gift-color').forEach(b => {
+      const isSelected =
+        selected[Number(b.dataset.group)] === Number(b.dataset.color);
+
+      b.classList.toggle('selected', isSelected);
+      b.setAttribute('aria-pressed', isSelected);
+    });
+
+    $('#gift-confirm').disabled = selected.some(n => n < 0);
+  }
+
+  document.querySelectorAll('.gift-color').forEach(b => {
+    b.onclick = () => {
+      selected[Number(b.dataset.group)] = Number(b.dataset.color);
+      update();
+    };
+  });
+
+  bind('#gift-confirm', () => {
+    giftSelection = [...selected];
+    done[3] = true;
+    save();
+
+    d.oncancel = null;
+    d.close();
+
+    count() === 4 ? final() : menu();
+  });
+
+  update();
+
+  d.oncancel = e => e.preventDefault();
+  d.showModal();
+}
 function final(){if(count()!==4)return menu();render(header(true,'ALL GAMES CLEARED')+'<div class="content center"><img class="last-art" src="'+images.ending+'" alt="크리스마스 선물"><span class="label">THE FINAL REWARD</span><h1>이제 선물을<br>열어도 됩니다.</h1>'+digits()+'<p>'+CONFIG.ending+'</p></div><div class="foot">'+button('게임 목록','again')+'</div>',true);bind('#back',menu);bind('#again',menu)}
 function start(i){[difference,pepedoku,memory,sliding][i]()}
 // GAME 01: percent-based coordinates, independent of screen size.
