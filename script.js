@@ -173,10 +173,16 @@ function chooseGiftColors() {
   d.showModal();
 }
 function final(){if(count()!==4)return menu();render(header(true,'ALL GAMES CLEARED')+'<div class="content center"><img class="last-art" src="'+images.ending+'" alt="크리스마스 선물"><span class="label">THE FINAL REWARD</span><h1>이제 선물을<br>열어도 됩니다.</h1>'+digits()+'<p>'+CONFIG.ending+'</p></div><div class="foot">'+button('게임 목록','again')+'</div>',true);bind('#back',menu);bind('#again',menu)}
-function start(i){[difference,pepedoku,memory,sliding][i]()}
+function start(i) {
+  [difference, pepedoku, memory, sliding][i]();
+
+  if (done[i]) {
+    $('.screen').classList.add('review');
+  }
+}
 // GAME 01: percent-based coordinates, independent of screen size.
 function difference(){
- const targets=CONFIG.differences, found=new Set();
+ const targets = CONFIG.differences;  const found = new Set(   done[0] ? targets.map((_, i) => i) : [] );
  const picture=(label,src,id)=>'<div><div class="image-label">'+label+'</div><div class="difference-picture" id="'+id+'"><img class="puzzle-img" src="'+src+'" alt="'+label+'" draggable="false"><div class="difference-marks"></div></div></div>';
  gameFrame(0,'<div class="panel"><div class="statline"><span id="diffcount">0 / '+targets.length+' 발견</span><div class="dots" id="dots">'+targets.map(()=>'<i class="dot"></i>').join('')+'</div></div><div class="diff-pair">'+picture('A. ORIGINAL',images.differenceOriginal,'d1')+picture('B. FIND THE DIFFERENCES',images.differenceModified,'d2')+'</div></div><p class="message" id="msg" aria-live="polite">익숙한 사진이지? 다른 그림은 어디일까?</p>');
  function draw(){
@@ -199,8 +205,7 @@ function difference(){
   found.add(k);draw();$('#msg').textContent='굳!!!';
   if(found.size===targets.length)complete(0);
  }
- draw();
- $('#d1').onclick=$('#d2').onclick=tap;
+ draw();  if (done[0]) {   $('#msg').textContent = 'Gooood Job J!'; } else {   $('#d1').onclick = $('#d2').onclick = tap; }
 }
 
 // GAME 02: original region-placement puzzle.
@@ -212,7 +217,7 @@ function pepeConflict(a,b){
  (Math.abs(Math.floor(a/6)-Math.floor(b/6))<=1&&Math.abs(a%6-b%6)<=1);
 }
 function pepedoku(){
- let board=Array(36).fill(0),history=[],errors=new Set();
+ let board = Array(36).fill(0),     history = [],     errors = new Set();  if (done[1]) {   [2, 11, 13, 21, 24, 34].forEach(i => {     board[i] = 1;   }); }
  gameFrame(1,'<div class="pepe-rules"><span>가로줄 · 세로줄 · 색깔 구역마다 한 마리씩! </span><span> 규칙은 이미 알고 있지?</span></div><div class="panel pepe-panel"><div class="statline"><span>6 × 6</span><strong id="pepecount">0 / 6 마리</strong></div><div class="pepe-board" id="pepeboard" role="group" aria-label="페페도쿠 보드"></div><p class="pepe-help">칸을 선택하면 페페가 놓이고, 한번 더 누르면 없어져!</p></div><div class="pepe-actions"><button class="compact" id="undopepe">되돌리기</button><button class="compact" id="clearpepe">다시 하기</button></div><p class="message" id="msg" aria-live="polite"X표시 같은거 필요 없을거 같아서, 특별히 뺐어요~ </p>');
  function draw(){
   const n=board.filter(x=>x===1).length;
@@ -226,6 +231,7 @@ function pepedoku(){
   document.querySelectorAll('[data-pcell]').forEach(b=>b.onclick=()=>put(Number(b.dataset.pcell)));
   $('#undopepe').disabled=!history.length;
  }
+ 
  function validate(){
   const placed=board.flatMap((x,i)=>x===1?[i]:[]);errors=new Set();
   placed.forEach((a,j)=>placed.slice(j+1).forEach(b=>{if(pepeConflict(a,b)){errors.add(a);errors.add(b)}}));
@@ -240,7 +246,17 @@ function pepedoku(){
  }
  bind('#undopepe',()=>{if(!history.length)return;board=history.pop();if(!validate())draw()});
  bind('#clearpepe',()=>{history=[];board.fill(0);validate();draw()});
- draw();
+draw();
+
+if (done[1]) {
+  document.querySelectorAll('[data-pcell]').forEach(b => {
+    b.disabled = true;
+  });
+
+  $('#undopepe').disabled = true;
+  $('#clearpepe').disabled = true;
+  $('#msg').textContent = '모든 페페의 자리를 찾았습니다.';
+}
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function memory(){
@@ -248,20 +264,32 @@ function memory(){
  if(!pairCount){gameFrame(2,'<p class="message">config.js의 images.memory에 이미지 경로를 추가해주세요.</p>');return}
  const columns=pairCount<=2?pairCount*2:pairCount<=8?4:pairCount<=15?5:6;
  const ids=Array.from({length:pairCount},(_,i)=>i);
- const cards=shuffle([...ids,...ids]),matched=new Set();
- let open=[],moves=0,busy=false;
+const cards = shuffle([...ids, ...ids]);
+
+const matched = new Set(
+  done[2] ? cards.map((_, i) => i) : []
+);
+  let open=[],moves=0,busy=false;
  gameFrame(2,'<div class="panel"><div class="statline"><span id="pairs">0 / '+pairCount+' 쌍</span><span id="moves">0회 시도</span></div><div class="memory" id="cards" style="--memory-columns:'+columns+'"></div></div><p class="message" id="msg" aria-live="polite">여러가지 이미지들이 섞여 있어. 잘 기억해 보고 선택해 봐요~</p>');
  const current=token;
  function draw(){$('#pairs').textContent=matched.size/2+' / '+pairCount+' 쌍';$('#moves').textContent=moves+'회 시도';$('#cards').innerHTML=cards.map((n,i)=>{let visible=open.includes(i)||matched.has(i);return '<button data-card="'+i+'" '+(matched.has(i)?'disabled':'')+' class="'+(visible?'flipped ':'')+(matched.has(i)?'matched':'')+'" aria-label="카드 '+(i+1)+(visible?' 공개':'')+'">'+(visible?'<img src="'+icons[n]+'" alt="그림 '+(n+1)+'">':'+')+'</button>'}).join('');document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>flip(Number(b.dataset.card)))}
  function flip(i){if(busy||open.includes(i)||matched.has(i))return;open.push(i);draw();if(open.length===2){moves++;busy=true;let [a,b]=open;if(cards[a]===cards[b]){matched.add(a);matched.add(b);open=[];busy=false;draw();$('#msg').textContent='정답!!';if(matched.size===cards.length)complete(2)}else {$('#msg').textContent='다시 기억해 보셔.';draw();setTimeout(()=>{if(token!==current)return;open=[];busy=false;draw()},300)}}}
- draw()
+ draw();
+  if (done[2]) {
+  $('#msg').textContent = '모두 다 찾았어! 스고이!';
 }
+}
+
 function sliding(){const goal=[0,1,2,3,4,5,6,7,8];let board=goal.slice(),blank=8,moves=0;
  const neighbors=i=>[i-3,i+3,...(i%3?[i-1]:[]),...(i%3<2?[i+1]:[])].filter(j=>j>=0&&j<9);
  let prev=-1;for(let i=0;i<30;i++){let ns=neighbors(blank).filter(j=>j!==prev),j=ns[Math.floor(Math.random()*ns.length)];[board[blank],board[j]]=[board[j],board[blank]];prev=blank;blank=j}if(board.every((n,i)=>n===i)){let j=neighbors(blank)[0];[board[blank],board[j]]=[board[j],board[blank]];blank=j}
+                   if (done[3]) {
+    board = goal.slice();
+    blank = 8;
+  }
  gameFrame(3,'<div class="panel"><div class="statline"><span>3 × 3</span><span id="moves">0번 이동</span></div><div class="slide" id="slide"></div></div><div class="preview-row"><img src="'+slideImage+'" alt="완성된 그림 참고"><p>완성 그림을 참고해<br>조각을 옮겨줘!</p></div><p class="message" aria-live="polite" id="msg"></p><button class="textbtn" id="shuffle">새로 섞기</button>');
- function draw(){$('#moves').textContent=moves+'번 이동';$('#slide').innerHTML=board.map((n,i)=>n===8?'<button class="blank" disabled aria-label="빈칸"></button>':'<button data-tile="'+i+'" style="background-image:url(&quot;'+slideImage+'&quot;);background-position:'+(n%3*50)+'% '+Math.floor(n/3)*50+'%" aria-label="그림 조각 '+(n+1)+'"></button>').join('');document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>move(Number(b.dataset.tile)))}
+ function draw(){$('#moves').textContent=moves+'번 이동';$('#slide').innerHTML=board.map((n,i)=>(n===8 && !done[3])?'<button class="blank" disabled aria-label="빈칸"></button>':'<button data-tile="'+i+'" style="background-image:url(&quot;'+slideImage+'&quot;);background-position:'+(n%3*50)+'% '+Math.floor(n/3)*50+'%" aria-label="그림 조각 '+(n+1)+'"></button>').join('');document.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>move(Number(b.dataset.tile)))}
  function move(i){if(!neighbors(blank).includes(i)){$('#msg').textContent='빈칸과 맞닿은 조각만 이동 가능해.';return}[board[i],board[blank]]=[board[blank],board[i]];blank=i;moves++;$('#msg').textContent='';draw();if(board.every((n,i)=>n===i))complete(3)}
- draw();bind('#shuffle',sliding)
+ draw();  if (done[3]) {   document.querySelectorAll('#slide button').forEach(b => {     b.disabled = true;   });    $('#shuffle').disabled = true;   $('#msg').textContent = '퍼즐을 완성했습니다.'; } else {   bind('#shuffle', sliding); }
 }
 home();
