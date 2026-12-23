@@ -770,3 +770,13 @@ dialog .btn {
   height: 48px;
   aspect-ratio: auto;
 }
+.memory button.matched {
+  background: #e5e5e5;
+  border-color: #ddd;
+  opacity: 1;
+}
+
+.memory button.matched img {
+  filter: grayscale(100%);
+  opacity: 0.3;
+}
