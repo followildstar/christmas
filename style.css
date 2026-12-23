@@ -685,3 +685,88 @@ dialog .btn {
     transition: none !important;
   }
 }
+
+
+/* Gift Color Selection */
+
+.code {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.code .digit {
+  grid-column: span 2;
+}
+
+.gift-group {
+  margin: 20px 0;
+}
+
+.gift-group p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gift-options {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gift-color {
+  display: grid;
+  gap: 8px;
+  padding: 5px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+
+.gift-color.selected {
+  border-color: #1e3932;
+  background: #f0f5f2;
+}
+
+.gift-swatch {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  position: relative;
+}
+
+.gift-color.selected .gift-swatch::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #1e3932;
+  background: #fff;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.gift-result {
+  grid-column: span 3;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.gift-result .gift-swatch {
+  height: 48px;
+  aspect-ratio: auto;
+}
