@@ -57,7 +57,7 @@ const digits = () => {
     return '<div class="gift-result">' +
       '<span class="gift-swatch" style="background:' +
       (c ? c.color : '#f5f5f5') + '"></span>' +
-      '<span>' + (c ? c.name : '선택 전') + '</span>' +
+      '<span>' + (c ? c.name : '?') + '</span>' +
       '</div>';
   }).join('');
 
@@ -72,7 +72,7 @@ const preloadedImages = icons.map(src => {
   return img;
 });
 function home(){active=-1;render(header(false,CONFIG.date)+'<div class="content"><img class="hero-art" src="'+image+'" alt="크리스마스 트리와 고양이가 있는 따뜻한 방"><div class="hero-copy"><span class="label">A CHRISTMAS GAME FOR YOU</span><h1 class="title-english">'+CONFIG.title+'</h1><p class="desc">'+CONFIG.intro+'</p></div></div><div class="foot">'+button(count()?'이어서 하기':'게임 시작하기','start','green')+'</div>');bind('#start',menu)}
-function menu(){active=-1;render(header(false,'CHRISTMAS '+CONFIG.year)+'<div class="content topcontent"><div class="game-head"><h1>선물의 비밀번호</h1><p>게임을 하나씩 완료해 숫자를 모으면 돼.</p></div>'+digits()+'<div class="progress"><span>게임 진행률</span><span>'+count()+' / 4</span></div><div class="bar"><span style="width:'+count()*25+'%"></span></div><div class="game-list">'+games.map((g,i)=>'<button class="game-card" data-game="'+i+'"><img src="'+(i===1?images.pepe:(icons[[0,1,2,3][i]]||images.main))+'" alt=""><span><strong>'+g.name+'</strong><small>'+g.en+'</small></span><span class="status">'+(done[i]?'완료':'시작')+'</span></button>').join('')+'</div></div><div class="foot">'+button('최종 번호 확인','final','green')+'<button class="textbtn" id="reset">진행 초기화</button></div>');$('#final').disabled=count()!==4;bind('#final',final);document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>start(Number(b.dataset.game)));bind('#reset',()=>confirmReset())}
+function menu(){active=-1;render(header(false,'CHRISTMAS '+CONFIG.year)+'<div class="content topcontent"><div class="game-head"><h1>PASSWORD</h1><p>게임을 하나씩 완료해 숫자를 모으면 돼.</p></div>'+digits()+'<div class="progress"><span>게임 진행률</span><span>'+count()+' / 4</span></div><div class="bar"><span style="width:'+count()*25+'%"></span></div><div class="game-list">'+games.map((g,i)=>'<button class="game-card" data-game="'+i+'"><img src="'+(i===1?images.pepe:(icons[[0,1,2,3][i]]||images.main))+'" alt=""><span><strong>'+g.name+'</strong><small>'+g.en+'</small></span><span class="status">'+(done[i]?'완료':'시작')+'</span></button>').join('')+'</div></div><div class="foot">'+button('최종 번호 확인','final','green')+'<button class="textbtn" id="reset">진행 초기화</button></div>');$('#final').disabled=count()!==4;bind('#final',final);document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>start(Number(b.dataset.game)));bind('#reset',()=>confirmReset())}
 function confirmReset(){const d=$('#dialog');$('#dialog-content').innerHTML='<h2>다시 시작할까요?</h2><p>모은 비밀번호와 완료 기록이 지워집니다.</p>'+button('초기화','yes')+button('취소','no','secondary');d.showModal();bind('#yes',()=>{done.fill(false);
 giftSelection = [-1, -1];
 save();d.close();menu()});bind('#no',()=>d.close())}
