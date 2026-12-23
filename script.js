@@ -133,7 +133,7 @@ function chooseGiftColors() {
   $('#dialog-content').innerHTML =
     '<span class="label">GAME CLEAR</span>' +
     '<h2>Choose your colors.</h2>' +
-    '<p>각 줄에서 마음에 드는 컬러를 하나씩 선택하세요.</p>' +
+    '<p>오... 어려웠을 텐데! 풀었네ㅎ 첫번째와 두번째, 컬러를 선택해줘! </p>' +
     rows +
     button('선택 완료', 'gift-confirm', 'green');
 
