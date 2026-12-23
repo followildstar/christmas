@@ -775,11 +775,6 @@ dialog .btn {
   background: #f5f5f5;
 }
 
-.game-card.completed img {
-  filter: grayscale(100%);
-  opacity: 0.5;
-}
-
 .game-card.completed strong {
   color: #888;
 }
