@@ -3,7 +3,21 @@
  * 경로는 index.html 기준입니다. 파일명만 바꿔도 이미지를 교체할 수 있습니다.
  */
 const CONFIG = {
-  giftCode: '4820',
+  giftCode: '482',
+
+giftColors: [
+  [
+    { name: '실버', color: '#BCC0C5' },
+    { name: '오렌지', color: '#EB853B' },
+    { name: '소프트골드', color: '#D6C298' },
+    { name: '그린', color: '#607C68' }
+  ],
+  [
+    { name: '그린', color: '#607C68' },
+    { name: '글로시화이트', color: '#FAFAF8' },
+    { name: '실버', color: '#BCC0C5' }
+  ]
+],
   date: '24 DEC 2026',
   year: '2026',
   title: 'Merry Christmas',
