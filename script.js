@@ -172,7 +172,7 @@ function chooseGiftColors() {
   d.oncancel = e => e.preventDefault();
   d.showModal();
 }
-function final(){if(count()!==4)return menu();render(header(true,'ALL GAMES CLEARED')+'<div class="content center"><img class="last-art" src="'+images.ending+'" alt="크리스마스 선물"><span class="label">THE FINAL REWARD</span><h1>이제 선물을<br>열어도 됩니다.</h1>'+digits()+'<p>'+CONFIG.ending+'</p></div><div class="foot">'+button('게임 목록','again')+'</div>',true);bind('#back',menu);bind('#again',menu)}
+function final(){if(count()!==4)return menu();render(header(true,'ALL GAMES CLEARED')+'<div class="content center"><img class="last-art" src="'+images.ending+'" alt="크리스마스 선물"><span class="label">THE FINAL REWARD</span><h1>이제 선물오픈!<br>만 남았네</h1>'+digits()+'<p>'+CONFIG.ending+'</p></div><div class="foot">'+button('게임 목록','again')+'</div>',true);bind('#back',menu);bind('#again',menu)}
 function start(i) {
   [difference, pepedoku, memory, sliding][i]();
 
